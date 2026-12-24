@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>記三筆</title>
+<meta name="description" content="手機快速記帳，紀錄只存在自己的手機。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#cfa8a6"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="記三筆">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f4,#1d1617);--ink:light-dark(#3b2629,#f1e2df);--dim:light-dark(#75595c,#bfa3a2);--line:light-dark(#e3d2cf,#423335);--rose:#cfa8a6;--on:#3b2629}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:640px;margin:auto;padding:20px max(16px,4vw)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px}button{cursor:pointer;border:0;background:none;padding:0 14px}
+:focus-visible{outline:3px solid #a87577;outline-offset:2px}header :focus-visible{outline-color:#3b2629}
+h1{font-size:22px;margin:0 0 12px}h2{font-size:18px;margin:0}.num{font-family:ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--rose);color:var(--on)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--on);border-radius:12px;overflow:hidden}
+.seg button{border-radius:0;font-weight:600;min-height:48px}.seg [aria-pressed=true],#cats [aria-pressed=true]{background:var(--on);color:#f7e9e6}
+.amt{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--on);margin:8px 0 14px}
+.amt select{border:0;background:transparent;font-weight:700;font-size:20px;padding:0 4px}.amt select option{color:#000;background:#fff}
+.amt input{flex:1;width:0;border:0;background:transparent;font-size:52px;font-weight:700;text-align:right;height:76px;padding:0 4px}.amt input::placeholder{color:#3b262980}
+#cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}#cats button{border:1.5px solid var(--on);padding:0 4px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row .w{grid-column:1/-1}.row label{font-size:14px;font-weight:600}
+.row input,.row select{display:block;width:100%;background:#fbf6f4;color:#3b2629;border:0;padding:0 12px;margin-top:4px;color-scheme:light;height:46px;-webkit-appearance:none;appearance:none}
+#save{width:100%;margin-top:14px;min-height:54px;background:var(--on);color:#f7e9e6;font-size:18px;font-weight:700}#cancel{width:100%;text-decoration:underline}
+#msg{min-height:24px;margin:8px 0 0;font-weight:600}
+.mon{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mon button{border:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:20px}.sum p{margin:0;font-size:14px;color:var(--dim)}.sum div div{font-size:24px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+#bars{margin:14px 0}#bars div{display:grid;grid-template-columns:4em 1fr auto;gap:10px;align-items:center;font-size:15px;padding:4px 0}#bars i{display:block;height:12px;border-radius:3px;background:light-dark(#a87577,#cfa8a6)}
+#claim{border:2px solid var(--ink);font-weight:600;margin:12px 0 4px;width:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}.tabs button{border:1px solid var(--line);font-size:15px;padding:0 11px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{width:100%;border:1px solid var(--line);background:transparent;padding:0 12px}
+ul{list-style:none;margin:8px 0;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:12px 0 4px;border-bottom:1px solid var(--line)}
+li b{overflow-wrap:anywhere}li .num{font-weight:700;font-size:18px;text-align:right}li small{color:var(--dim);font-size:14px;align-self:center}
+.act{display:flex;justify-content:flex-end}.act button{font-size:14px;padding:0 9px;text-decoration:underline;text-underline-offset:3px}
+#empty{padding:26px 0;color:var(--dim)}.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.foot button{border:1px solid var(--line)}
+.keep{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}.keep p{color:var(--dim);font-size:15px;margin:4px 0 0}
+#toast{position:fixed;inset:auto 16px 24px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px}#undo{font-weight:700;text-decoration:underline}
+</style></head><body>
+<header><div class="in"><h1 id="ttl">記三筆</h1><form id="f" autocomplete="off">
+<div class="seg" role="group" aria-label="類型"><button type="button" data-k="own">日常花費</button><button type="button" data-k="trip">報帳</button></div>
+<div class="amt"><select id="cur" aria-label="幣別"></select><input id="amt" class="num" inputmode="decimal" placeholder="0" aria-label="金額"></div>
+<div id="cats" role="group" aria-label="分類"></div>
+<div class="row"><label class="w">買了什麼（可留空）<input id="note" maxlength="100"></label><label>國家<select id="place"></select></label><label>日期（空白＝今天）<input id="date" type="date"></label></div>
+<button id="save">記下來</button><button type="button" id="cancel" hidden>取消修改</button><p id="msg" role="status"></p></form></div></header>
+<main class="in">
+<div class="mon"><button id="prev" aria-label="上個月">‹</button><h2 id="mon"></h2><button id="next" aria-label="下個月">›</button></div>
+<div class="sum"><div><p>日常花費</p><div id="own" class="num"></div></div><div><p>待報帳（全部月份）</p><div id="pend" class="num"></div></div></div>
+<div id="bars"></div><button id="claim" hidden></button>
+<div class="tabs" id="tabs" role="group" aria-label="篩選"></div><input id="q" type="search" placeholder="搜尋所有月份" aria-label="搜尋">
+<ul id="list"></ul><p id="empty" hidden></p>
+<section class="keep"><h2>備份</h2><p id="last"></p><p>紀錄只存在這支手機。換手機、刪掉主畫面圖示或清除瀏覽器資料前，請先備份。</p>
+<div class="foot"><button id="bak">備份</button><button id="res">還原</button><button id="csv">匯出表格（CSV）</button><input id="file" type="file" accept=".json,application/json" hidden aria-label="選擇備份檔"></div></section>
+</main><div id="toast" role="status" hidden><span id="tt"></span><button id="undo">復原</button></div>
+<script>{
+const $=i=>document.getElementById(i),KEY='jizhang-v1';
+const CUR={TWD:'台幣',JPY:'日圓',USD:'美元',CNY:'人民幣',EUR:'歐元',HKD:'港幣',KRW:'韓元',SGD:'新加坡幣',THB:'泰銖',MYR:'馬幣',IDR:'印尼盾',VND:'越南盾',GBP:'英鎊',AUD:'澳幣',PHP:'菲律賓披索',INR:'印度盧比',MOP:'澳門幣',CAD:'加幣'};
+const PL={TW:['台灣','TWD'],JP:['日本','JPY'],CN:['中國','CNY'],HK:['香港','HKD'],MO:['澳門','MOP'],KR:['韓國','KRW'],ID:['印尼','IDR'],SG:['新加坡','SGD'],MY:['馬來西亞','MYR'],TH:['泰國','THB'],VN:['越南','VND'],PH:['菲律賓','PHP'],IN:['印度','INR'],US:['美國','USD'],CA:['加拿大','CAD'],EU:['歐洲（歐元區）','EUR'],GB:['英國','GBP'],AU:['澳洲','AUD'],ZZ:['其他國家','']};
+const CATS=['餐飲','交通','購物','娛樂','居家','醫療','旅遊','其他'],TABS={all:'全部',own:'日常',trip:'待報帳',done:'已請款'};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2}),parse=s=>{s=s.normalize('NFKC').replace(/[,\s]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*100)/100:NaN};
+const good=r=>r&&typeof r==='object'&&typeof r.id==='string'&&['own','trip'].includes(r.kind)&&CUR[r.cur]&&Number.isFinite(r.amt)&&r.amt>0&&/^\d{4}-\d\d-\d\d$/.test(r.date);
+const clean=r=>({id:r.id,kind:r.kind,cat:CATS.includes(r.cat)?r.cat:'其他',cur:r.cur,place:PL[r.place]?r.place:'ZZ',amt:r.amt,note:String(r.note??'').slice(0,100),date:r.date,at:Number(r.at)||0,claimed:!!r.claimed});
+let S={rows:[],last:null,pref:{}},broken=false,kind='own',cat='餐飲',tab='all',mon=day().slice(0,7),editing=null,shown=60,undoFn=null,tid=0;
+function load(){broken=false;try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);if(!Array.isArray(d.rows))throw 0;S={rows:d.rows,last:d.last||null,pref:d.pref||{}}}}catch{broken=true;S={rows:[],last:null,pref:{}}}}
+function store(next){if(broken){toast('讀不到原本的紀錄，為避免覆蓋，暫時不能存。');return false}try{localStorage.setItem(KEY,JSON.stringify(next));S=next;return true}catch{toast('沒有存成功，手機空間可能不足。');return false}}
+const setRows=rows=>store({...S,rows});
+function toast(t,u){$('tt').textContent=t;undoFn=u;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,7000)}
+function sums(l){const m={};l.forEach(r=>m[r.cur]=(m[r.cur]||0)+r.amt);return m}
+function totals(b,l){const m=sums(l),k=Object.keys(m);b.replaceChildren(...(k.length?k.map(c=>el('div','',c+' '+money(m[c]))):[el('div','','0')]))}
+const sorted=()=>[...S.rows].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at),pending=()=>S.rows.filter(r=>r.kind==='trip'&&!r.claimed);
+function view(){const q=$('q').value.trim().toLowerCase();return sorted().filter(r=>(q?(r.note+' '+r.cat+' '+PL[r.place][0]+' '+r.cur+' '+CUR[r.cur]).toLowerCase().includes(q):tab==='trip'||r.date.startsWith(mon))&&(tab==='all'||(tab==='own'?r.kind==='own':r.kind==='trip'&&r.claimed===(tab==='done'))))}
+function press(){document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));[...$('cats').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===cat))}
+function draw(){const own=S.rows.filter(r=>r.kind==='own'&&r.date.startsWith(mon)),p=pending(),[y,m]=mon.split('-');$('mon').textContent=y+' 年 '+ +m+' 月';totals($('own'),own);totals($('pend'),p);
+ const bySum=Object.entries(own.reduce((o,r)=>(o[r.cur]=(o[r.cur]||0)+1,o),{})).sort((a,b)=>b[1]-a[1])[0]?.[0],g={};own.filter(r=>r.cur===bySum).forEach(r=>g[r.cat]=(g[r.cat]||0)+r.amt);const e=Object.entries(g).sort((a,b)=>b[1]-a[1]),mx=e[0]?.[1];
+ $('bars').replaceChildren(...e.map(([c,v])=>{const d=el('div'),t=el('span'),i=el('i');i.style.width=Math.max(2,v/mx*100)+'%';t.append(i);d.append(el('span','',c),t,el('span','num',bySum+' '+money(v)));return d}));
+ $('claim').hidden=!p.length;$('claim').textContent=p.length+' 筆待報帳都請款了，標為已請款';
+ $('tabs').replaceChildren(...Object.entries(TABS).map(([k,t])=>{const b=el('button','',t);b.setAttribute('aria-pressed',k===tab);b.onclick=()=>{tab=k;shown=60;draw()};return b}));
+ const v=view();$('list').replaceChildren(...v.slice(0,shown).map(r=>{const li=el('li'),a=el('span','act'),btn=(t,f)=>{const b=el('button','',t);b.setAttribute('aria-label',t+' '+(r.note||r.cat));b.onclick=f;a.append(b)};
+  if(r.kind==='trip')btn(r.claimed?'改回待報帳':'已請款',()=>change(S.rows.map(x=>x.id===r.id?{...x,claimed:!r.claimed}:x),'已更新'));btn('修改',()=>edit(r));btn('刪除',()=>{if(editing===r.id)reset();change(S.rows.filter(x=>x.id!==r.id),'已刪除')});
+  li.append(el('b','',r.note||r.cat),el('span','num',r.cur+' '+money(r.amt)),el('small','',r.date.slice(5).replace('-','/')+'　'+r.cat+(r.place==='TW'?'':'　'+PL[r.place][0])+(r.kind==='own'?'':r.claimed?'　已請款':'　待報帳')),a);return li}));
+ if(v.length>shown){const li=el('li'),b=el('button','','顯示更多');b.onclick=()=>{shown+=60;draw()};li.append(b);$('list').append(li)}
+ $('empty').hidden=!!v.length;$('empty').textContent=broken?'讀不到紀錄。請重新打開，或用備份檔還原。':S.rows.length?'這裡沒有符合的紀錄。':'還沒有紀錄。在上面輸入金額，記下第一筆。';$('last').textContent=S.last?'上次備份：'+S.last:'還沒有備份過。'}
+function change(rows,t){const old=S.rows;if(setRows(rows)){draw();toast(t,()=>{if(setRows(old)){draw();toast('已復原')}})}}
+function mode(){$('ttl').textContent=editing?'修改這一筆':'記三筆';$('cancel').hidden=!editing;$('save').textContent=editing?'儲存修改':'記下來'}
+function edit(r){editing=r.id;kind=r.kind;cat=r.cat;$('cur').value=r.cur;$('place').value=r.place;$('amt').value=r.amt;$('note').value=r.note;$('date').value=r.date;press();mode();scrollTo(0,0);$('amt').focus()}
+function reset(){editing=null;$('amt').value=$('note').value=$('date').value='';mode()}
+$('f').onsubmit=e=>{e.preventDefault();const amt=parse($('amt').value);if(!(amt>0)){$('msg').textContent='請輸入大於 0 的金額。';$('amt').focus();return}
+ const old=S.rows.find(r=>r.id===editing),r=clean({at:Date.now(),claimed:false,...old,id:old?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),kind,cat,cur:$('cur').value,place:$('place').value,amt,note:$('note').value.trim(),date:$('date').value||day()});if(kind==='own')r.claimed=false;
+ if(!store({...S,rows:old?S.rows.map(x=>x.id===r.id?r:x):[...S.rows,r],pref:{kind,cat,cur:r.cur,place:r.place}}))return;reset();mon=r.date.slice(0,7);draw();$('msg').textContent='已記下 '+r.cur+' '+money(amt);navigator.storage?.persist?.().catch(()=>{})};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;press()});$('cancel').onclick=reset;
+$('place').onchange=()=>{const c=PL[$('place').value][1];if(c)$('cur').value=c};$('q').oninput=()=>{shown=60;draw()};
+const step=n=>{const[y,m]=mon.split('-').map(Number);mon=day(new Date(y,m-1+n,1)).slice(0,7);shown=60;draw()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};$('claim').onclick=()=>{const n=pending().length;change(S.rows.map(r=>r.kind==='trip'?{...r,claimed:true}:r),'已將 '+n+' 筆標為請款')};
+async function give(name,text,type){const f=new File([text],name,{type});if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
+ const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
+$('bak').onclick=async()=>{if(broken)return toast('讀不到紀錄，無法備份。');if(await give('記三筆備份-'+day()+'.json',JSON.stringify({app:'jizhang',v:1,rows:S.rows}),'application/json')&&store({...S,last:day()})){draw();toast('備份檔已交給手機儲存')}};
+$('csv').onclick=()=>{const q=x=>'"'+String(x).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';give('記三筆-'+day()+'.csv','\ufeff'+[['日期','類型','分類','國家','幣別','金額','項目','狀態'],...sorted().map(r=>[r.date,r.kind==='own'?'日常花費':'報帳',r.cat,PL[r.place][0],r.cur,r.amt,r.note,r.kind==='own'?'':r.claimed?'已請款':'待報帳'])].map(a=>a.map(q).join(',')).join('\r\n'),'text/csv')};
+$('res').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='jizhang'||!Array.isArray(d.rows))throw 0;const ok=d.rows.filter(good).map(clean),have=new Set(S.rows.map(r=>r.id)),add=ok.filter(r=>!have.has(r.id)&&have.add(r.id));if(!add.length)return toast(ok.length?'備份裡的紀錄都已經在這裡了。':'備份檔裡沒有可用的紀錄。');
+ if(broken){localStorage.setItem(KEY+'-damaged',localStorage.getItem(KEY)||'');broken=false}change([...S.rows,...add],'已還原 '+add.length+' 筆')}catch{toast('這不是「記三筆」的備份檔。')}};
+$('cur').append(...Object.entries(CUR).map(([k,t])=>{const o=el('option','',k+' '+t);o.value=k;return o}));$('place').append(...Object.entries(PL).map(([k,[t]])=>{const o=el('option','',t);o.value=k;return o}));
+$('cats').append(...CATS.map(c=>{const b=el('button','',c);b.type='button';b.onclick=()=>{cat=c;press()};return b}));
+load();const p=S.pref;if(p.kind==='trip')kind='trip';if(CATS.includes(p.cat))cat=p.cat;$('place').value=PL[p.place]?p.place:'TW';$('cur').value=CUR[p.cur]?p.cur:'TWD';press();draw();
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
