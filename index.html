@@ -140,7 +140,7 @@ function draw(){if(page==='stat')drawStat();drawCards();const own=S.rows.filter(
   li.append(el('b','',r.note||r.cat),num,el('small','',r.date.slice(5).replace('-','/')+'　'+r.cat+(payName(r)?'　'+payName(r):'')+(r.place==='TW'?'':'　'+PL[r.place][0])+(r.kind==='own'?'':r.claimed?'　已請款':'　待報帳')),a);return li}));
  if(v.length>shown){const li=el('li'),b=el('button','','顯示更多');b.onclick=()=>{shown+=60;draw()};li.append(b);$('list').append(li)}
  $('empty').hidden=!!v.length;$('empty').textContent=broken?'讀不到紀錄。請重新打開，或用備份檔還原。':S.rows.length?'這裡沒有符合的紀錄。':'還沒有紀錄。在上面輸入金額，記下第一筆。';$('last').textContent=S.last?'上次備份：'+S.last:'還沒有備份過。'}
-function change(rows,t){const old=S.rows;if(setRows(rows)){draw();toast(t,()=>{if(setRows(old)){draw();toast('已復原')}})}}
+function change(rows,t){const old=S.rows;if(setRows(rows)){$('msg').textContent='';draw();toast(t,()=>{if(setRows(old)){draw();toast('已復原')}})}}
 function mode(){$('ttl').textContent=editing&&page==='log'?'修改這一筆':'記三筆';$('cancel').hidden=!editing;$('save').textContent=editing?'儲存修改':'記下來';fx()}
 function edit(r){editing=r.id;kind=r.kind;cat=r.cat;$('cur').value=r.cur;$('place').value=r.place;$('amt').value=r.amt;$('note').value=r.note;$('date').value=r.date;setPay(r.pay||'',r.card);press();mode();scrollTo(0,0);$('amt').focus()}
 function reset(){usePref();editing=null;$('amt').value=$('note').value=$('date').value='';mode()}
