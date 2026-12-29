@@ -19,6 +19,9 @@ header{background:var(--rose);color:var(--on)}
 #sh .yr{display:flex;align-items:center;justify-content:space-between}#sh .yr button{border:1.5px solid var(--on)}#sh .yr button:disabled{opacity:.3}#sh p{margin:0;font-weight:600}#ytot{font-size:44px;font-weight:700;line-height:1.2;margin:10px 0 4px;overflow-wrap:anywhere}
 #cmp{margin:0;padding-bottom:16px;border-bottom:1px solid var(--line)}#cmp b{display:block;font-size:20px}#cmp span{color:var(--dim);font-size:15px}
 #months{margin:10px 0}#months button{display:grid;grid-template-columns:3.2em 1fr auto;gap:10px;align-items:center;width:100%;padding:0;text-align:left;border-radius:6px}#months i{display:block;height:16px;border-radius:3px;background:light-dark(#a87577,#cfa8a6)}#stat small{color:var(--dim);font-size:14px;display:block;margin-top:8px}
+#kinds{border-bottom:1px solid var(--line);padding:18px 0 14px}#kinds .hd select{border:1px solid var(--line);background:transparent;font-weight:600;padding:0 12px}#kinds .hd select option{color:#000;background:#fff}#ktop{margin:4px 0 6px;font-weight:600}
+#klist>div>button{display:grid;grid-template-columns:14px 1fr auto;gap:0 10px;align-items:center;width:100%;padding:8px 0;text-align:left;border-radius:6px}#klist i{width:14px;height:14px;border-radius:4px}#pie{display:block;width:100%;max-width:380px;margin:auto}#pie path{cursor:pointer;transition:opacity .15s}#pie text{fill:var(--ink);font-size:13px;font-weight:600}#pie .c1{font-size:13px;fill:var(--dim)}#klist b{font-weight:600}#klist .num{text-align:right;font-weight:600}#klist .d{grid-column:2/-1;color:var(--dim);font-size:14px}
+#klist .top5{border-left:3px solid var(--rose);margin:0 0 10px 6px;padding:2px 0 2px 12px;font-size:15px}#klist .top5 p{margin:0;color:var(--dim);font-size:14px}#klist .top5 div{display:grid;grid-template-columns:3em 1fr auto;gap:10px;padding:4px 0}#klist .top5 span:nth-child(2){overflow-wrap:anywhere}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--on);border-radius:12px;overflow:hidden}
 .seg button{border-radius:0;font-weight:600;min-height:48px}.seg [aria-pressed=true],#cats [aria-pressed=true]{background:var(--on);color:#f7e9e6}
 .amt{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--on);margin:8px 0 14px}
@@ -58,7 +61,7 @@ footer{text-align:center;color:var(--dim);font:italic 15px/1.5 Baskerville,"Time
 <div class="row"><label class="w">買了什麼（可留空）<input id="note" maxlength="100"></label><label>國家<select id="place"></select></label><label>日期（空白＝今天）<input id="date" type="date"></label></div>
 <div class="lb" id="payl">付款方式</div><div id="pay" role="group" aria-labelledby="payl"></div>
 <button id="save">記下來</button><button type="button" id="cancel" hidden>取消修改</button><p id="msg" role="status"></p></form></div></header>
-<main class="in" id="stat" hidden><p id="cmp"></p><h2 style="margin-top:18px">每月花費</h2><div id="months"></div><small id="snote"></small></main>
+<main class="in" id="stat" hidden><p id="cmp"></p><section id="kinds"><div class="hd"><h2>花在哪裡</h2><select id="per" aria-label="分析期間"></select></div><p id="ktop"></p><svg id="pie" viewBox="0 0 320 212" role="img"></svg><div id="klist"></div></section><h2 style="margin-top:18px">每月花費</h2><div id="months"></div><small id="snote"></small></main>
 <main class="in" id="log">
 <div class="mon"><button id="prev" aria-label="上個月">‹</button><h2 id="mon"></h2><button id="next" aria-label="下個月">›</button></div>
 <div class="sum"><div><p>日常花費</p><div id="own" class="num"></div></div><div><p>待報帳（全部月份）</p><div id="pend" class="num"></div></div></div>
@@ -126,9 +129,33 @@ function drawStat(){const all=S.rows.filter(r=>r.kind==='own'),t=day(),ty=+t.sli
  $('yr').textContent=year+' 年累積';$('yp').disabled=year<=lo;$('yn').disabled=year>=hi;$('ytot').textContent=approx+'TWD '+twd(sum);$('yavg').textContent=used?'有記帳的 '+used+' 個月，平均每月 TWD '+twd(sum/used):'這一年還沒有日常花費。';
  const c=$('cmp');c.hidden=year!==ty;if(!c.hidden){const y=+t.slice(0,4),k=+t.slice(5,7)-1,d=+t.slice(8),a=add(all.filter(r=>r.date.startsWith(t.slice(0,7))&&r.date<=t)),end=closeOn(y,k-1,d),before=all.filter(r=>r.date.startsWith(end.slice(0,7))),b=add(before.filter(r=>r.date<=end)),diff=a-b;
   c.replaceChildren(el('b','',!before.length?'本月到今天花了 TWD '+twd(a):Math.round(diff)===0?'跟上個月同期一樣':'比上個月同期'+(diff>0?'多':'少')+' TWD '+twd(Math.abs(diff))),el('span','',before.length?'本月到今天 TWD '+twd(a)+'，上個月到 '+md(end)+' 是 TWD '+twd(b):'上個月沒有紀錄可以比較。'))}
+ drawKinds(all,mine);
  const mx=Math.max(1,...m.map(add)),last=year===ty?Math.max(+t.slice(5,7),...m.map((l,i)=>l.length?i+1:0)):12,first=Math.max(0,m.findIndex(l=>l.length)); // 從第一個有紀錄的月份開始，最新的在最上面
  $('months').replaceChildren(...m.slice(0,last).map((l,i)=>{const v=add(l),b=el('button'),w=el('span'),bar=el('i');bar.style.width=v?Math.max(1,v/mx*100)+'%':'0';w.append(bar);b.append(el('span','',i+1+' 月'),w,el('span','num',l.length?twd(v):'–'));b.setAttribute('aria-label',i+1+' 月，'+(l.length?'TWD '+twd(v):'沒有紀錄')+'，看明細');b.onclick=()=>{mon=year+'-'+String(i+1).padStart(2,'0');tab='own';$('q').value='';shown=60;go('log');$('mon').parentElement.scrollIntoView()};return b}).slice(used?first:last).reverse());
  const miss=mine.filter(r=>tw(r)==null).length;$('snote').textContent='單位是台幣，點月份可以看明細。報帳的花費不算在內。'+(miss?'有 '+miss+' 筆外幣還沒有匯率，暫時沒算進去。':'')}
+// 消費種類：預設看這個月，可以換成整年或其他月份。點種類會展開金額最高的 5 筆
+let per='',openCat='';
+const HUE={餐飲:'#c66c85',交通:'#487ec4',購物:'#c59e44',娛樂:'#84448a',居家:'#598a3b',醫療:'#01bac4',旅遊:'#92470a',其他:'#8d8483'}; // 顏色固定跟著種類，色弱也分得開
+function drawKinds(all,mine){const t=day(),has=[...new Set(mine.map(r=>r.date.slice(5,7)))].sort().reverse(),nowM=t.slice(5,7);
+ if(per!=='all'&&!has.includes(per))per=+t.slice(0,4)===year&&has.includes(nowM)?nowM:'all';
+ $('kinds').hidden=!mine.length;$('per').replaceChildren(...[...has.map(m=>[m,+m+' 月']),['all',year+' 整年']].map(([v,x])=>{const o=el('option','',x);o.value=v;return o}));$('per').value=per;
+ const add=l=>l.reduce((n,r)=>n+(tw(r)??0),0),l=per==='all'?mine:mine.filter(r=>r.date.slice(5,7)===per),sum=add(l),g=CATS.map(c=>{const x=l.filter(r=>r.cat===c);return{c,x,v:add(x)}}).filter(k=>k.v>0).sort((a,b)=>b.v-a.v),pct=v=>v/sum<.01?'<1%':Math.round(v/sum*100)+'%';
+ // 這個月還沒過完，就只跟上個月同一天以前比
+ let old=null,cur=l,word='比上個月';if(per!=='all'){const m=+per-1,live=year+'-'+per===t.slice(0,7),end=live?closeOn(year,m-1,+t.slice(8)):closeOn(year,m-1,31),x=all.filter(r=>r.date.startsWith(end.slice(0,7)));if(x.length)old=x.filter(r=>r.date<=end);if(live){cur=l.filter(r=>r.date<=t);word='比上個月同期'}}
+ $('ktop').textContent=g.length?'最多花在'+g[0].c+'，佔 '+pct(g[0].v):'還沒有可以分析的花費。';
+ drawPie(g,sum,pct,per==='all'?year+' 整年':+per+' 月');
+ $('klist').replaceChildren(...g.map(({c,x,v})=>{const box=el('div'),b=el('button'),bar=el('i'),on=openCat===c;bar.style.background=HUE[c];let d=x.length+' 筆，佔 '+pct(v);
+  if(old){const n=whole(add(cur.filter(r=>r.cat===c)))-whole(add(old.filter(r=>r.cat===c)));d+='，'+(Math.round(n)===0?'跟'+word.slice(1)+'一樣':word+(n>0?'多 ':'少 ')+twd(Math.abs(n)))}
+  b.append(bar,el('b','',c),el('span','num',twd(v)),el('span','d',d));b.setAttribute('aria-expanded',on);b.dataset.c=c;b.onclick=()=>{openCat=on?'':c;drawStat();$('klist').querySelector('[data-c="'+c+'"]')?.focus({preventScroll:true})};box.append(b);
+  if(on){const q=el('div','top5');q.append(el('p','',x.length>5?'金額最高的 5 筆':'全部 '+x.length+' 筆'),...x.filter(r=>tw(r)!=null).sort((a,b)=>tw(b)-tw(a)).slice(0,5).map(r=>{const e=el('div');e.append(el('span','num',md(r.date)),el('span','',r.note||r.cat),el('span','num',twd(tw(r))));return e}));box.append(q)}
+  return box}))}
+// 圓餅圖：佔 8% 以上才把名字寫在旁邊，小塊看下面的清單。點一塊會跟清單一起選起來
+function drawPie(g,sum,pct,label){const N='http://www.w3.org/2000/svg',mk=(t,a,x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e},X=160,Y=106,R=84,r=54,at=(a,q)=>(X+q*Math.sin(a)).toFixed(2)+' '+(Y-q*Math.cos(a)).toFixed(2),out=[],sel=g.find(k=>k.c===openCat);let a=0;
+ $('pie').style.display=g.length?'':'none';$('pie').setAttribute('aria-label',label+'各種類佔比：'+g.map(k=>k.c+' '+pct(k.v)).join('、'));
+ for(const k of g){const f=k.v/sum,b=a+Math.min(f,.9999)*2*Math.PI,big=b-a>Math.PI?1:0,p=mk('path',{d:'M'+at(a,R)+'A'+R+' '+R+' 0 '+big+' 1 '+at(b,R)+'L'+at(b,r)+'A'+r+' '+r+' 0 '+big+' 0 '+at(a,r)+'Z',fill:HUE[k.c],'data-c':k.c,opacity:sel&&sel!==k?.3:1});
+  if(g.length>1)p.setAttribute('style','stroke:var(--bg);stroke-width:2');p.onclick=()=>{openCat=openCat===k.c?'':k.c;drawStat()};out.push(p);
+  if(f>=.08&&g.length>1){const m=(a+b)/2,sx=Math.sin(m);out.push(mk('text',{x:X+(R+9)*sx,y:Y-(R+11)*Math.cos(m)+4,'text-anchor':sx>.2?'start':sx<-.2?'end':'middle'},k.c+' '+pct(k.v)))}a+=f*2*Math.PI}
+ const v=twd(sel?sel.v:sum);out.push(mk('text',{x:X,y:Y-10,'text-anchor':'middle',class:'c1'},sel?sel.c+' '+pct(sel.v):label),mk('text',{x:X,y:Y+14,'text-anchor':'middle',class:'num',style:'font-size:'+(v.length>8?15:v.length>6?19:23)+'px;font-weight:700'},v));$('pie').replaceChildren(...out)}
 function go(p){page=p;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===p));$('f').hidden=$('log').hidden=p!=='log';$('sh').hidden=$('stat').hidden=p!=='stat';mode();draw();scrollTo(0,0)}
 function draw(){if(page==='stat')drawStat();drawCards();const own=S.rows.filter(r=>r.kind==='own'&&r.date.startsWith(mon)),p=pending(),[y,m]=mon.split('-');$('mon').textContent=y+' 年 '+ +m+' 月';totals($('own'),own);totals($('pend'),p);
  const all=own.every(r=>tw(r)!=null),bySum=all?'TWD':Object.entries(own.reduce((o,r)=>(o[r.cur]=(o[r.cur]||0)+1,o),{})).sort((a,b)=>b[1]-a[1])[0]?.[0],g={};own.filter(r=>all||r.cur===bySum).forEach(r=>g[r.cat]=(g[r.cat]||0)+(all?tw(r):r.amt));const e=Object.entries(g).sort((a,b)=>b[1]-a[1]),mx=e[0]?.[1];
@@ -152,7 +179,7 @@ function cheer(){const on=S.rows.filter(r=>r.at).map(r=>day(new Date(r.at))),t=d
 $('f').onsubmit=e=>{e.preventDefault();const amt=parse($('amt').value);if(!(amt>0)){$('msg').textContent='請輸入大於 0 的金額。';$('amt').focus();return}
  const old=S.rows.find(r=>r.id===editing),x=now(),r=clean({at:Date.now(),claimed:false,...old,id:old?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),kind,cat,cur:$('cur').value,place:$('place').value,amt,note:$('note').value.trim(),date:$('date').value||day(),rate:x?.rate,rd:x?.rd,pay,card:cardId});if(kind==='own')r.claimed=false;
  if(!store({...S,rows:old?S.rows.map(x=>x.id===r.id?r:x):[...S.rows,r],pref:{kind,cat,cur:r.cur,place:r.place}}))return;reset();mon=r.date.slice(0,7);draw();$('msg').textContent='已記下 '+r.cur+' '+money(amt)+(r.rate?'（≈ TWD '+twd(tw(r))+'）':'');if(!old)$('msg').append(cheer());navigator.storage?.persist?.().catch(()=>{})};
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;press()});$('cancel').onclick=reset;document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));$('yp').onclick=()=>{year--;drawStat()};$('yn').onclick=()=>{year++;drawStat()};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;press()});$('cancel').onclick=reset;document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));$('yp').onclick=()=>{year--;drawStat()};$('yn').onclick=()=>{year++;drawStat()};$('per').onchange=()=>{per=$('per').value;openCat='';drawStat()};
 $('cardnew').onclick=()=>openCard();$('cx').onclick=()=>$('cd').close();
 for(const[i,t]of[['cc','不設定（按月份計算）'],['cu','不設定']])$(i).append(...[['',t],...Array.from({length:31},(_,n)=>[n+1,'每月 '+(n+1)+' 日'+(n===30?'（月底）':'')])].map(([v,x])=>{const o=el('option','',x);o.value=v;return o}));
 $('cf').onsubmit=e=>{e.preventDefault();const name=$('cn').value.trim();if(!name){$('ce').textContent='請輸入卡片暱稱。';return}if(/\d{8,}/.test(name.normalize('NFKC').replace(/[\s-]/g,''))){$('ce').textContent='看起來像卡號，請改用暱稱。';return}if(S.cards.some(c=>c.name===name&&c.id!==cardEd?.id)){$('ce').textContent='已經有同名的卡片。';return}
